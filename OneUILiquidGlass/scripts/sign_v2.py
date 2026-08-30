@@ -59,7 +59,12 @@ def build_v2_block(digest: bytes, private_key: rsa.RSAPrivateKey, cert_der: byte
         serialization.PublicFormat.SubjectPublicKeyInfo,
     )
     signer = lp32(signed_data) + signatures + lp32(public_key_der)
-    v2_value = lp32(signer)
+
+    # APK Signature Scheme v2 encodes the value as a length-prefixed signer
+    # sequence, and each signer inside that sequence is length-prefixed too.
+    # The previous implementation omitted the outer sequence prefix, which
+    # Android rejected with "No supported signatures found".
+    v2_value = lp32(lp32(signer))
 
     pair_payload = struct.pack("<I", V2_ID) + v2_value
     pair = struct.pack("<Q", len(pair_payload)) + pair_payload
