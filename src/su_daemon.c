@@ -467,6 +467,31 @@ static int run_kernelsu_late_load(struct su_request *request, int conn) {
               strerror(errno));
       _exit(10);
     }
+    /* Diagnostic mask: when /data/local/tmp/.nomodules exists, hide module
+     * sources from ksud so late-load cannot execute module scripts. The
+     * private namespace above keeps this invisible to the rest of the
+     * system. Distinct exit codes tell masking failures apart. */
+    if (!access("/data/local/tmp/.nomodules", F_OK)) {
+      static const char *const mask_targets[] = {
+        "/data/adb/modules",
+        "/data/adb/metamodule",
+        "/data/adb/modules_update",
+      };
+      mkdir("/data/local/tmp/empty_mod", 0755);
+      for (size_t i = 0;
+           i < sizeof(mask_targets) / sizeof(mask_targets[0]); i++) {
+        if (access(mask_targets[i], F_OK) != 0) {
+          continue;
+        }
+        if (mount("/data/local/tmp/empty_mod", mask_targets[i], NULL,
+                  MS_BIND, NULL) != 0) {
+          dprintf(STDERR_FILENO, "late-load: mask %s: %s\n", mask_targets[i],
+                  strerror(errno));
+          _exit(13);
+        }
+      }
+      dprintf(STDERR_FILENO, "late-load: module sources masked\n");
+    }
     if (mount(KSU_LOADER_PATH, LOGCAT_PATH, NULL, MS_BIND, NULL) != 0) {
       dprintf(STDERR_FILENO, "late-load: bind mount: %s\n", strerror(errno));
       _exit(11);
@@ -478,10 +503,9 @@ static int run_kernelsu_late_load(struct su_request *request, int conn) {
       _exit(12);
     }
     if (loader == 0) {
-      /* Let the downloaded target-specific ksud select its embedded module
-       * from the running kernel.  Ephemeral mode avoids replacing an existing
-       * /data/adb/ksud while the app only needs the module for this boot. */
-      execl(LOGCAT_PATH, "logcat", "late-load", "--ephemeral",
+      /* NOTE: do not pass --ephemeral: the ksud builds shipped for e3q reject
+       * it (clap usage error, exit 2), which aborts late-load every time. */
+      execl(LOGCAT_PATH, "logcat", "late-load",
             "--package-name", "me.weishu.kernelsu", (char *)NULL);
       dprintf(STDERR_FILENO, "late-load: exec: %s\n", strerror(errno));
       _exit(12);

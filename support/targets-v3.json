@@ -128,6 +128,24 @@
       }
     },
     {
+      "payloadId": "e3q-S928BXXU6ZZI4",
+      "displayName": "Galaxy S24 Ultra (International) | Kernel 6.1.162",
+      "models": [
+        "SM-S928B"
+      ],
+      "kernelVersions": [
+        "6.1.162"
+      ],
+      "exploit": {
+        "url": "https://raw.githubusercontent.com/BuSung-dev/Root-My-Galaxy-Payloads/main/artifacts/e3q-S928BXXU6ZZI4/cve-2026-43499-app.so",
+        "size": 104128
+      },
+      "kernelsu": {
+        "url": "https://raw.githubusercontent.com/BuSung-dev/Root-My-Galaxy-Payloads/main/kernelsu/ksud-e3q-S928BXXU6ZZI4-kdp",
+        "size": 4748456
+      }
+    },
+    {
       "payloadId": "e2s-S926BXXUEDZDR",
       "displayName": "Galaxy S24+ | Kernel 6.1.157",
       "models": ["SM-S926B"],
