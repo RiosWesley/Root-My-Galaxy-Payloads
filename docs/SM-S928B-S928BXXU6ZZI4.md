@@ -110,8 +110,6 @@ Feed updated in `targets-v3.json` (payload `e3q-S928BXXU6ZZI4`, models
 
 ## Hardware validation
 
-Pending: the device was still on ZZHL when this port was derived.
-Validate bootstrap root plus `ksud` late-load on the exact ZZI4
-firmware before publishing the app bundle. The exploit race on the
-sibling ZZHL build wins roughly 1 attempt in 5 with occasional
-rebooting losses; run with the screen on and retry after reboot.
+Validated on the exact ZZI4 firmware via the app (offline bundle):
+bootstrap root plus KernelSU late-load completed end-to-end
+(`e3q-S928BXXU6ZZI4` profile, `SM-S928B`, kernel `6.1.162`).
